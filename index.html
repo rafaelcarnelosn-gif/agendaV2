@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Agenda de Contatos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+    }
+
+    button {
+      padding: 10px;
+      margin-top: 10px;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+    }
+
+    .btn-add {
+      background: green;
+      color: white;
+      width: 100%;
+    }
+
+    .btn-save {
+      background: blue;
+      color: white;
+      width: 100%;
+      display: none;
+    }
+
+    .btn-edit {
+      background: orange;
+      color: white;
+    }
+
+    .btn-delete {
+      background: red;
+      color: white;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ccc;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Agenda de Contatos</h1>
+
+  <input type="text" id="nome" placeholder="Nome">
+  <input type="text" id="endereco" placeholder="Endereço">
+  <input type="text" id="telefone" placeholder="Telefone">
+
+  <button class="btn-add" onclick="adicionarContato()">Adicionar</button>
+  <button class="btn-save" onclick="salvarEdicao()">Salvar Edição</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Endereço</th>
+        <th>Telefone</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody id="listaContatos"></tbody>
+  </table>
+</div>
+
+<script>
+  let contatos = JSON.parse(localStorage.getItem("contatos")) || [];
+  let indexEditando = null;
+
+  function salvarLocalStorage() {
+    localStorage.setItem("contatos", JSON.stringify(contatos));
+  }
+
+  function renderizarLista() {
+    const lista = document.getElementById("listaContatos");
+    lista.innerHTML = "";
+
+    contatos.forEach((contato, index) => {
+      lista.innerHTML += `
+        <tr>
+          <td>${contato.nome}</td>
+          <td>${contato.endereco}</td>
+          <td>${contato.telefone}</td>
+          <td>
+            <button class="btn-edit" onclick="editarContato(${index})">Editar</button>
+            <button class="btn-delete" onclick="excluirContato(${index})">Excluir</button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  function adicionarContato() {
+    const nome = document.getElementById("nome").value;
+    const endereco = document.getElementById("endereco").value;
+    const telefone = document.getElementById("telefone").value;
+
+    if (!nome || !endereco || !telefone) {
+      alert("Preencha todos os campos!");
+      return;
+    }
+
+    contatos.push({ nome, endereco, telefone });
+    salvarLocalStorage();
+    limparCampos();
+    renderizarLista();
+  }
+
+  function editarContato(index) {
+    const contato = contatos[index];
+
+    document.getElementById("nome").value = contato.nome;
+    document.getElementById("endereco").value = contato.endereco;
+    document.getElementById("telefone").value = contato.telefone;
+
+    indexEditando = index;
+
+    document.querySelector(".btn-add").style.display = "none";
+    document.querySelector(".btn-save").style.display = "block";
+  }
+
+  function salvarEdicao() {
+    const nome = document.getElementById("nome").value;
+    const endereco = document.getElementById("endereco").value;
+    const telefone = document.getElementById("telefone").value;
+
+    contatos[indexEditando] = { nome, endereco, telefone };
+
+    salvarLocalStorage();
+    limparCampos();
+    renderizarLista();
+
+    document.querySelector(".btn-add").style.display = "block";
+    document.querySelector(".btn-save").style.display = "none";
+
+    indexEditando = null;
+  }
+
+  function excluirContato(index) {
+    if (confirm("Deseja excluir este contato?")) {
+      contatos.splice(index, 1);
+      salvarLocalStorage();
+      renderizarLista();
+    }
+  }
+
+  function limparCampos() {
+    document.getElementById("nome").value = "";
+    document.getElementById("endereco").value = "";
+    document.getElementById("telefone").value = "";
+  }
+
+  renderizarLista();
+</script>
+
+</body>
+</html>
